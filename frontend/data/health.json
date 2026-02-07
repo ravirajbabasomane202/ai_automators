@@ -1,0 +1,5 @@
+{
+  "system": "OK",
+  "score": 98,
+  "warnings": ["Missing .env.example"]
+}

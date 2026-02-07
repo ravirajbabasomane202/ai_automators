@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-theme">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAL — Workflow Canvas Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-light: #8b5cf6;
+            --primary-dark: #6d28d9;
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --success-light: #34d399;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            
+            --bg-primary: #0d0d0d;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #252525;
+            --bg-glass: rgba(26, 26, 26, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            
+            --border-glass: rgba(255, 255, 255, 0.08);
+            
+            --glow-primary: 0 0 20px rgba(124, 58, 237, 0.4);
+            --glow-success: 0 0 20px rgba(16, 185, 129, 0.3);
+            
+            --radius-md: 0.875rem;
+            --radius-lg: 1rem;
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'SF Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 60px;
+            background: rgba(26, 26, 26, 0.4);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            backdrop-filter: blur(16px);
+        }
+
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--glow-primary);
+        }
+
+        .app-logo h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Container */
+        .app-container {
+            display: flex;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-glass);
+            padding: 16px 12px;
+            overflow-y: auto;
+            box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 4px;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(139, 92, 246, 0.1));
+            color: var(--primary-light);
+            font-weight: 600;
+            border-left-color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-item.active .nav-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: var(--glow-primary);
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Canvas */
+        .workflow-canvas {
+            flex: 1;
+            position: relative;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 79px,
+                    rgba(255, 255, 255, 0.02) 79px,
+                    rgba(255, 255, 255, 0.02) 80px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 79px,
+                    rgba(255, 255, 255, 0.02) 79px,
+                    rgba(255, 255, 255, 0.02) 80px
+                );
+            overflow: hidden;
+            position: relative;
+        }
+
+        .canvas-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+        }
+
+        /* Node */
+        .node {
+            position: absolute;
+            width: 180px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+            cursor: move;
+        }
+
+        .node:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.2);
+            transform: translateY(-4px);
+        }
+
+        .node.start {
+            left: 60px;
+            top: 80px;
+        }
+
+        .node.process1 {
+            left: 280px;
+            top: 60px;
+        }
+
+        .node.process2 {
+            left: 500px;
+            top: 120px;
+        }
+
+        .node.end {
+            left: 720px;
+            top: 80px;
+        }
+
+        .node-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.375rem;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .node.start .node-icon {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(52, 211, 153, 0.1));
+            color: var(--success-light);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .node.process1 .node-icon,
+        .node.process2 .node-icon {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(139, 92, 246, 0.1));
+            color: var(--primary-light);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .node.end .node-icon {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(248, 113, 113, 0.1));
+            color: var(--error);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .node-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .node-desc {
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+
+        /* Ports (node connection points) */
+        .port {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--bg-glass);
+            border: 2px solid var(--border-glass);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .port.out {
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .port.in {
+            left: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .node:hover .port {
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+            background: rgba(124, 58, 237, 0.2);
+        }
+
+        /* Right Inspector */
+        .inspector {
+            width: 320px;
+            background: var(--bg-primary);
+            border-left: 1px solid var(--border-glass);
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .inspector-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .inspector-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input {
+            padding: 10px 12px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--glow-primary);
+            font-size: 13px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn.outline {
+            background: transparent;
+            border: 1px solid var(--border-glass);
+            color: var(--text-secondary);
+            box-shadow: none;
+        }
+
+        .btn.outline:hover {
+            border-color: var(--primary);
+            color: var(--primary-light);
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.2);
+        }
+
+        /* Toolbar */
+        .canvas-toolbar {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            display: flex;
+            gap: 8px;
+            background: var(--bg-glass);
+            padding: 12px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(8px);
+        }
+
+        .toolbar-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(26, 26, 26, 0.6);
+            color: var(--primary);
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-glass);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="app-logo">
+            <div class="logo-icon">⚡</div>
+            <h1>VAL</h1>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="#" class="nav-item">
+                <div class="nav-icon"><i class="fas fa-terminal"></i></div>
+                <span>Command Console</span>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon"><i class="fas fa-sitemap"></i></div>
+                <span>Workflows</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <div class="nav-icon"><i class="fas fa-project-diagram"></i></div>
+                <span>Canvas</span>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon"><i class="fas fa-code"></i></div>
+                <span>Code Editor</span>
+            </a>
+        </aside>
+
+        <div class="canvas-area">
+            <!-- Canvas -->
+            <div class="workflow-canvas">
+                <div class="canvas-toolbar">
+                    <button class="toolbar-btn" title="Add node"><i class="fas fa-plus"></i></button>
+                    <button class="toolbar-btn" title="Save"><i class="fas fa-save"></i></button>
+                    <button class="toolbar-btn" title="Zoom fit"><i class="fas fa-maximize"></i></button>
+                    <button class="toolbar-btn" title="Settings"><i class="fas fa-sliders-h"></i></button>
+                </div>
+
+                <div class="canvas-content">
+                    <!-- Nodes -->
+                    <div class="node start">
+                        <div class="node-icon"><i class="fas fa-play-circle"></i></div>
+                        <div class="node-title">Start</div>
+                        <div class="node-desc">Initialize flow</div>
+                        <div class="port out"></div>
+                    </div>
+
+                    <div class="node process1">
+                        <div class="port in"></div>
+                        <div class="node-icon"><i class="fas fa-cog"></i></div>
+                        <div class="node-title">Process</div>
+                        <div class="node-desc">Transform data</div>
+                        <div class="port out"></div>
+                    </div>
+
+                    <div class="node process2">
+                        <div class="port in"></div>
+                        <div class="node-icon"><i class="fas fa-database"></i></div>
+                        <div class="node-title">Save</div>
+                        <div class="node-desc">Store result</div>
+                        <div class="port out"></div>
+                    </div>
+
+                    <div class="node end">
+                        <div class="port in"></div>
+                        <div class="node-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="node-title">Complete</div>
+                        <div class="node-desc">Done</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inspector -->
+            <div class="inspector">
+                <div>
+                    <div class="inspector-title">Node Inspector</div>
+                    <div class="form-group">
+                        <div class="form-label">Selected Node</div>
+                        <div style="padding: 8px 12px; background: rgba(124, 58, 237, 0.1); border-radius: 8px; border: 1px solid rgba(124, 58, 237, 0.2); color: var(--primary-light); font-size: 13px;">Process Node</div>
+                    </div>
+                </div>
+
+                <div class="inspector-section">
+                    <div class="form-group">
+                        <label class="form-label">Node Name</label>
+                        <input type="text" class="form-input" value="Data Processor" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <input type="text" class="form-input" value="Transforms input data" />
+                    </div>
+                </div>
+
+                <div class="inspector-section">
+                    <div class="form-group">
+                        <label class="form-label">Condition</label>
+                        <input type="text" class="form-input" placeholder="on success" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">On Failure</label>
+                        <input type="text" class="form-input" placeholder="retry" />
+                    </div>
+                </div>
+
+                <div style="margin-top: auto; display: flex; gap: 8px;">
+                    <button class="btn" style="flex: 1;">Update</button>
+                    <button class="btn outline" style="flex: 1;">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

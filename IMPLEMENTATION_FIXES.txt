@@ -1,0 +1,349 @@
+CRITICAL FIXES TO APPLY
+=======================
+
+FIX #1: Change ApiClient.executeCommand() to API.extractIntent()
+FILE: frontend/js/app.js, Line 440
+
+CURRENT:
+    async function parseCommand(command) {
+        try {
+            const response = await ApiClient.executeCommand(command);
+
+NEW:
+    async function parseCommand(command) {
+        try {
+            const response = await API.extractIntent(command);
+
+WHY: The API doesn't have executeCommand method. The correct method is extractIntent() which calls /api/intent/extract endpoint.
+
+---
+
+FIX #2: Add CSS for sidebar collapse state
+FILE: frontend/css/style.css, after line ~420
+
+ADD:
+/* Sidebar collapsed state */
+.sidebar.collapsed {
+    width: 80px;
+}
+
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-badge {
+    display: none;
+}
+
+.sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: var(--space-3);
+}
+
+.sidebar.collapsed .nav-icon {
+    margin: 0;
+}
+
+WHY: toggleSidebar() adds/removes .collapsed class but CSS rules don't exist.
+
+---
+
+FIX #3: Remove unused sidebar navigation items
+FILE: frontend/index.html, Lines 121-138
+
+DELETE:
+    <a href="#" class="nav-item" data-view="health">
+        <div class="nav-icon">
+            <i class="fas fa-heartbeat"></i>
+        </div>
+        <span class="nav-label">Health & Diagnostics</span>
+    </a>
+    
+    <a href="#" class="nav-item" data-view="logs">
+        <div class="nav-icon">
+            <i class="fas fa-stream"></i>
+        </div>
+        <span class="nav-label">Logs & Observability</span>
+        <span class="nav-badge live">LIVE</span>
+    </a>
+    
+    <a href="#" class="nav-item" data-view="code">
+        <div class="nav-icon">
+            <i class="fas fa-code"></i>
+        </div>
+        <span class="nav-label">Code Understanding</span>
+    </a>
+
+WHY: User requested removal of Health, Logs, Code Understanding sections.
+
+---
+
+FIX #4: Remove unused view sections
+FILE: frontend/index.html, Lines 706-887
+
+DELETE ALL:
+- <section class="workspace-view" id="healthView"> ... </section> (entire health section)
+- <section class="workspace-view" id="logsView"> ... </section> (entire logs section)  
+- <section class="workspace-view" id="codeView"> ... </section> (entire code understanding section)
+
+WHY: Corresponding to FIX #3 - these views are not needed.
+
+---
+
+FIX #5: Remove health/logs/code handling from app.js
+FILE: frontend/js/app.js
+
+FIND in load(view) switch statement around line 25-31:
+    case "health":
+        await this.loadHealth();
+        break;
+    case "logs":
+        await this.loadLogs();
+        break;
+    case "code":
+        await this.loadCodeUnderstanding();
+        break;
+
+DELETE THESE CASES (they'll still exist in views.js but won't be called).
+
+WHY: These cases are unreachable if nav items removed, but good to clean up.
+
+---
+
+FIX #6: Add Ollama status check to command console
+FILE: frontend/js/views.js, in loadCommandConsole() method
+
+ADD after setting up event listeners (around line 112):
+
+        // Check Ollama connection status
+        try {
+            const health = await API.getHealth();
+            const ollamaStatus = health.services?.ollama || 'unavailable';
+            const logsContent = document.querySelector('.console-live-logs .logs-content');
+            if (logsContent) {
+                const statusMsg = ollamaStatus === 'running' 
+                    ? '✓ Ollama connected' 
+                    : '⚠ Ollama unavailable';
+                logsContent.insertAdjacentHTML('afterbegin', `
+                    <div class="log-line ${ollamaStatus === 'running' ? 'success' : 'warning'}">
+                        <span class="log-time">${new Date().toLocaleTimeString()}</span>
+                        <span class="log-message">${statusMsg}</span>
+                    </div>
+                `);
+            }
+        } catch (error) {
+            console.error('Failed to check Ollama status:', error);
+        }
+
+WHY: Command console should show if Ollama is available before attempting commands.
+
+---
+
+FIX #7: Add project context menu
+FILE: frontend/js/views.js, in attachProjectHandlers() method
+
+ADD NEW HANDLER after the existing handlers (around line 560):
+
+        // Project context menu (3-dot button)
+        document.querySelectorAll('.project-menu').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                
+                // Remove any existing menus
+                document.querySelectorAll('.project-context-menu').forEach(m => m.remove());
+                
+                const card = btn.closest('.project-card');
+                const projectId = card.dataset.id;
+                const projectName = card.querySelector('h3').textContent;
+                
+                // Create context menu
+                const menu = document.createElement('div');
+                menu.className = 'project-context-menu';
+                menu.innerHTML = `
+                    <button class="menu-item select-project" data-id="${projectId}">
+                        <i class="fas fa-check"></i> Select
+                    </button>
+                    <button class="menu-item run-project-menu" data-id="${projectId}">
+                        <i class="fas fa-play"></i> Run
+                    </button>
+                    <button class="menu-item fix-project-menu" data-id="${projectId}">
+                        <i class="fas fa-wrench"></i> Fix
+                    </button>
+                    <button class="menu-item explain-project-menu" data-id="${projectId}">
+                        <i class="fas fa-code"></i> Explain
+                    </button>
+                    <button class="menu-item delete-project-menu" data-id="${projectId}">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                `;
+                
+                document.body.appendChild(menu);
+                
+                // Position menu
+                const rect = btn.getBoundingClientRect();
+                menu.style.position = 'fixed';
+                menu.style.top = (rect.bottom + 5) + 'px';
+                menu.style.left = (rect.left - 120) + 'px';
+                menu.style.zIndex = '1000';
+                
+                // Select handler
+                menu.querySelector('.select-project')?.addEventListener('click', () => {
+                    appState.currentProject = projectName;
+                    localStorage.setItem('currentProject', projectName);
+                    showNotification(`✓ ${projectName} selected`, 'success');
+                    menu.remove();
+                });
+                
+                // Run handler
+                menu.querySelector('.run-project-menu')?.addEventListener('click', async () => {
+                    try {
+                        await API.runProject(projectId);
+                        showNotification(`✓ Running ${projectName}...`, 'info');
+                    } catch (error) {
+                        showNotification('Failed to run project', 'error');
+                    }
+                    menu.remove();
+                });
+                
+                // Fix handler
+                menu.querySelector('.fix-project-menu')?.addEventListener('click', async () => {
+                    switchView('command');
+                    document.getElementById('commandInput').value = `fix ${projectName}`;
+                    menu.remove();
+                });
+                
+                // Explain handler
+                menu.querySelector('.explain-project-menu')?.addEventListener('click', async () => {
+                    switchView('command');
+                    document.getElementById('commandInput').value = `explain ${projectName}`;
+                    menu.remove();
+                });
+                
+                // Delete handler
+                menu.querySelector('.delete-project-menu')?.addEventListener('click', async () => {
+                    if (confirm(`Delete ${projectName}?`)) {
+                        try {
+                            await API.deleteProject(projectId);
+                            showNotification(`✓ ${projectName} deleted`, 'success');
+                            await this.loadProjects();
+                        } catch (error) {
+                            showNotification('Failed to delete project', 'error');
+                        }
+                    }
+                    menu.remove();
+                });
+                
+                // Close menu on outside click
+                setTimeout(() => {
+                    document.addEventListener('click', function closeMenu(e) {
+                        if (!menu.contains(e.target)) {
+                            menu.remove();
+                            document.removeEventListener('click', closeMenu);
+                        }
+                    });
+                }, 0);
+            });
+        });
+
+WHY: Users need to perform multiple actions on projects via context menu.
+
+---
+
+FIX #8: Add Create Workflow Modal
+FILE: frontend/js/views.js, in loadWorkflows() method
+
+FIND and UPDATE around line 635:
+
+    // Add create workflow button
+    if (!container.querySelector('.workflows-header')) {
+        container.insertAdjacentHTML('afterbegin', `
+            ...
+        `);
+    }
+    
+    ADD AFTER THIS BLOCK:
+    
+    // Wire up create button
+    document.getElementById('createWorkflowBtn')?.addEventListener('click', () => {
+        this.showCreateWorkflowModal();
+    });
+
+THEN ADD NEW METHOD to ViewLoader object (before closing brace):
+
+    showCreateWorkflowModal() {
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        modal.id = 'createWorkflowModal';
+        modal.innerHTML = `
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3><i class="fas fa-plus"></i> Create Workflow</h3>
+                    <button class="btn-close" onclick="document.getElementById('createWorkflowModal').remove();"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Workflow Name *</label>
+                        <input type="text" id="workflowName" placeholder="e.g., deploy-app" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="workflowDesc" placeholder="What does this workflow do?" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Steps (one per line)</label>
+                        <textarea id="workflowSteps" placeholder="npm install\nnpm start" class="form-control" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Trigger</label>
+                        <input type="text" id="workflowTrigger" placeholder="e.g., manual" class="form-control" value="manual">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" onclick="document.getElementById('createWorkflowModal').remove()">Cancel</button>
+                    <button class="btn btn-primary" id="createWorkflowSubmit">Create</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        modal.querySelector('#createWorkflowSubmit')?.addEventListener('click', async () => {
+            const name = modal.querySelector('#workflowName').value.trim();
+            if (!name) {
+                showNotification('Workflow name is required', 'error');
+                return;
+            }
+            
+            try {
+                const steps = modal.querySelector('#workflowSteps').value
+                    .split('\n')
+                    .map(s => s.trim())
+                    .filter(s => s);
+                
+                await API.createWorkflow({
+                    name,
+                    description: modal.querySelector('#workflowDesc').value || 'No description',
+                    steps: steps.length > 0 ? steps : ['Manual execution'],
+                    trigger: modal.querySelector('#workflowTrigger').value || 'manual'
+                });
+                
+                showNotification(`✓ Workflow "${name}" created`, 'success');
+                modal.remove();
+                await this.loadWorkflows();
+            } catch (error) {
+                console.error('Workflow creation error:', error);
+                showNotification('Failed to create workflow: ' + error.message, 'error');
+            }
+        });
+    },
+
+WHY: Users need to create workflows through UI.
+
+---
+
+SUMMARY
+=======
+
+Total fixes: 8
+Critical: 4 (Fixes #1, #3, #4, #6)
+Important: 3 (Fixes #2, #7, #8)
+Nice-to-have: 1 (Fix #5)
+
+Apply in order. Test after each major fix (1, then 2-4, then 6-8).

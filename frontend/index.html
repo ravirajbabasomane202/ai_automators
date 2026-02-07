@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-theme">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAL — Local AI Assistant</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/preview.css">
+    <link rel="stylesheet" href="css/phases.css">
+    <link rel="stylesheet" href="css/history.css">
+    <link rel="stylesheet" href="css/workflow.css">
+    <link rel="stylesheet" href="css/editor.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <!-- Monaco Editor (Step 13 - Advanced Editor) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <div class="app-logo">
+                <div class="logo-icon">⚡</div>
+                <h1>VAL</h1>
+                <span class="app-subtitle">Local AI Assistant</span>
+            </div>
+            
+            <div class="project-info">
+                <span class="project-label">Current Project:</span>
+                <span class="project-name" id="currentProjectName">No project selected</span>
+                <button class="btn-icon-sm" id="changeProjectBtn" title="Change project">
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="project-dropdown" id="projectDropdown">
+                    <div class="project-dropdown-header">Select Project</div>
+                    <div class="project-dropdown-list" id="projectDropdownList"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="top-bar-center">
+            <div class="session-status">
+                <div class="status-indicator idle" id="sessionStatus">
+                    <div class="status-dot"></div>
+                    <span>Session: Idle</span>
+                </div>
+                <div class="voice-mode" id="voiceMode">
+                    <i class="fas fa-microphone"></i>
+                    <span>Voice: Normal</span>
+                    <button class="btn-icon-xs" id="toggleVoiceMode">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="top-bar-right">
+            <div class="system-status">
+                <span class="status-item" id="ollamaStatus">
+                    <i class="fas fa-brain"></i>
+                    <span id="ollamaStatusText">Ollama: —</span>
+                </span>
+                <span class="status-item offline" id="networkStatus">
+                    <i class="fas fa-wifi-slash"></i>
+                    <span>Offline</span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar" id="mainSidebar">
+            <nav class="nav-menu">
+                <div class="nav-group">
+                    <a href="#" class="nav-item active" data-view="command">
+                        <div class="nav-icon">
+                            <i class="fas fa-terminal"></i>
+                        </div>
+                        <span class="nav-label">Command Console</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item" data-view="projects">
+                        <div class="nav-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <span class="nav-label">Projects</span>
+                        <span class="nav-badge" id="projectsBadge"></span>
+                    </a>
+                    
+                    <a href="#" class="nav-item" data-view="workflows">
+                        <div class="nav-icon">
+                            <i class="fas fa-sitemap"></i>
+                        </div>
+                        <span class="nav-label">Workflows</span>
+                        <span class="nav-badge" id="workflowsBadge"></span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-view="workflowCanvas">
+                        <div class="nav-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <span class="nav-label">Workflow Canvas</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item" data-view="memory">
+                        <div class="nav-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <span class="nav-label">Memory</span>
+                    </a>
+                    
+                    <a href="#" class="nav-item" id="historyToggle">
+                        <div class="nav-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <span class="nav-label">Command History</span>
+                        <span class="nav-badge" id="historyBadge"></span>
+                    </a>
+                    
+                    <a href="#" class="nav-item" data-view="goals">
+                        <div class="nav-icon">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <span class="nav-label">Goals</span>
+                        <span class="nav-badge" id="goalsBadge"></span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-view="analytics">
+                        <div class="nav-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <span class="nav-label">Analytics</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-view="editor">
+                        <div class="nav-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <span class="nav-label">Code Editor</span>
+                    </a>
+
+                    <a href="#" class="nav-item" data-view="settings">
+                        <div class="nav-icon">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <span class="nav-label">Settings</span>
+                    </a>
+                </div>
+                
+                <div class="sidebar-footer">
+                    <button class="btn btn-outline btn-sm" id="collapseSidebar">
+                        <i class="fas fa-chevron-left"></i>
+                        <span>Collapse</span>
+                    </button>
+                    
+                    <div class="quick-actions">
+                        <button class="btn-icon" title="Undo last">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                        <button class="btn-icon" title="Command history">
+                            <i class="fas fa-history"></i>
+                        </button>
+                        <button class="btn-icon" title="Emergency stop">
+                            <i class="fas fa-stop-circle"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-workspace">
+            <!-- Command Console (Home Screen) -->
+            <section class="workspace-view active" id="commandView">
+                <div class="command-console">
+                    <div class="console-header">
+                        <h2>Command Console</h2>
+                        <div class="console-subtitle">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Speak or type commands in natural language</span>
+                        </div>
+                    </div>
+                    
+                    <div class="command-input-container">
+                        <div class="input-wrapper">
+                            <div class="input-prefix">
+                                <i class="fas fa-chevron-right"></i>
+                                <span>val</span>
+                            </div>
+                            <textarea 
+                                id="commandInput" 
+                                placeholder="Create a React project, install dependencies, then run it..."
+                                rows="2"
+                                autofocus
+                            ></textarea>
+                            <div class="input-actions">
+                                <button class="btn-icon" id="voiceToggle">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                                <button class="btn btn-primary" id="executeCommand">
+                                    <i class="fas fa-play"></i>
+                                    <span>Execute</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="command-hints">
+                            <span class="hint-item">Try:</span>
+                            <span class="hint-command">"Create Flask API with JWT auth"</span>
+                            <span class="hint-command">"Explain the authentication system"</span>
+                            <span class="hint-command">"Check project health"</span>
+                            <button class="repeat-last-command-btn" id="repeatLastBtn" disabled>
+                                <i class="fas fa-redo"></i>
+                                <span>Repeat Last Command</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Plan → Simulate → Execute Flow -->
+                    <div class="execution-flow">
+                        <!-- Phase Navigation Tabs -->
+                        <div class="phase-tabs">
+                            <button class="phase-tab active" data-phase="plan">
+                                <div class="phase-icon">🤖</div>
+                                <div class="phase-info">
+                                    <span class="phase-number">1</span>
+                                    <span class="phase-name">Plan</span>
+                                </div>
+                            </button>
+                            <button class="phase-tab" data-phase="simulate">
+                                <div class="phase-icon">👁️</div>
+                                <div class="phase-info">
+                                    <span class="phase-number">2</span>
+                                    <span class="phase-name">Simulate</span>
+                                </div>
+                            </button>
+                            <button class="phase-tab" data-phase="execute">
+                                <div class="phase-icon">▶️</div>
+                                <div class="phase-info">
+                                    <span class="phase-number">3</span>
+                                    <span class="phase-name">Execute</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- PLAN PHASE PANEL -->
+                        <div class="phase-panel active" id="planPanel">
+                            <div class="phase-content plan-layout">
+                                <div class="plan-explanation">
+                                    <div class="panel-header">
+                                        <h3>🤖 AI Plan</h3>
+                                        <div class="panel-subtitle">What will be created</div>
+                                    </div>
+                                    <div class="plan-summary" id="planSummary">
+                                        <p class="muted">Enter a command to see the AI plan...</p>
+                                    </div>
+                                    <div class="plan-notes" id="planNotes"></div>
+                                </div>
+                                <div class="plan-files">
+                                    <div class="panel-header">
+                                        <h3>📄 Files to be Created</h3>
+                                        <div class="panel-subtitle">Click to preview content</div>
+                                    </div>
+                                    <div class="files-list" id="planFilesList">
+                                        <p class="muted">No files generated yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="phase-actions">
+                                <button class="btn btn-outline" id="cancelPlanBtn">
+                                    <i class="fas fa-times"></i> Cancel
+                                </button>
+                                <button class="btn btn-primary" id="proceedToSimulateBtn">
+                                    Next: Simulate <i class="fas fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- SIMULATE PHASE PANEL -->
+                        <div class="phase-panel" id="simulatePanel">
+                            <div class="phase-content simulate-layout">
+                                <div class="simulate-tree">
+                                    <div class="panel-header">
+                                        <h3>📁 Folder Tree</h3>
+                                        <div class="panel-subtitle">Structure preview</div>
+                                    </div>
+                                    <div class="tree-view" id="simulateTree">
+                                        <p class="muted">No simulation data</p>
+                                    </div>
+                                </div>
+                                <div class="simulate-preview">
+                                    <div class="panel-header">
+                                        <h3>👁️ File Preview</h3>
+                                        <div class="panel-subtitle">Click file to preview</div>
+                                    </div>
+                                    <div class="file-preview" id="simulatePreview">
+                                        <p class="muted">Select a file from the tree</p>
+                                    </div>
+                                </div>
+                                <div class="simulate-actions-panel">
+                                    <div class="panel-header">
+                                        <h3>⚠️ Actions</h3>
+                                        <div class="panel-subtitle">What will happen</div>
+                                    </div>
+                                    <div class="actions-list" id="simulateActionsList"></div>
+                                    <div class="risk-badge" id="simulateRiskBadge"></div>
+                                </div>
+                            </div>
+                            <div class="phase-actions">
+                                <button class="btn btn-outline" id="backToPlanBtn">
+                                    <i class="fas fa-arrow-left"></i> Back to Plan
+                                </button>
+                                <button class="btn btn-success" id="proceedToExecuteBtn">
+                                    Execute <i class="fas fa-play"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- EXECUTE PHASE PANEL -->
+                        <div class="phase-panel" id="executePanel">
+                            <div class="phase-content execute-layout">
+                                <div class="execute-log">
+                                    <div class="panel-header">
+                                        <h3>▶️ Execution Progress</h3>
+                                        <div class="panel-subtitle">Real-time actions</div>
+                                    </div>
+                                    <div class="log-steps" id="executeSteps">
+                                        <p class="muted">No execution started</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="phase-actions">
+                                <button class="btn btn-outline" id="undoExecutionBtn" style="display:none;">
+                                    <i class="fas fa-undo"></i> Undo Last Action
+                                </button>
+                                <button class="btn btn-primary" id="openProjectBtn" style="display:none;">
+                                    <i class="fas fa-folder-open"></i> Open Project
+                                </button>
+                                <button class="btn btn-outline" id="newCommandBtn" style="display:none;">
+                                    <i class="fas fa-plus"></i> New Command
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Projects Dashboard -->
+            <section class="workspace-view" id="projectsView">
+                <div class="view-header">
+                    <h2>Projects</h2>
+                    <div class="view-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search projects...">
+                        </div>
+                        <button class="btn btn-primary" id="btn-new-project">
+                            <i class="fas fa-plus"></i>
+                            <span>New Project</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="projects-grid" id="projects-list"></div>
+            </section>
+            
+            <!-- Workflows & Automation -->
+            <section class="workspace-view" id="workflowsView">
+                <div class="view-header">
+                    <h2>Workflows & Automation</h2>
+                    <div class="view-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search workflows...">
+                        </div>
+                        <button class="btn btn-outline" id="repeatLastWorkflow">
+                            <i class="fas fa-redo"></i>
+                            <span>Repeat Last</span>
+                        </button>
+                        <button class="btn btn-primary" id="addWorkflowBtn">
+                            <i class="fas fa-plus"></i>
+                            <span>New Workflow</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="workflows-list" id="workflows-list"></div>
+            </section>
+
+            <!-- Workflow Canvas -->
+            <section class="workspace-view" id="workflowCanvasView">
+                <div class="view-header">
+                    <h2>Workflow Canvas</h2>
+                    <p class="muted">Design and run workflows visually</p>
+                </div>
+                <div class="workflow-toolbar">
+                    <button class="btn btn-primary" id="addStepBtn">➕ Add Step</button>
+                    <button class="btn btn-outline" id="addGroupBtn">🧩 Add Group</button>
+                    <button class="btn btn-outline" id="newWorkflowBtn">📄 New</button>
+                    <button class="btn btn-outline" id="loadWorkflowBtn">📂 Load</button>
+                    <button class="btn btn-outline" id="saveWorkflowBtn">💾 Save</button>
+                    <button class="btn btn-success" id="runWorkflowBtn">▶ Run</button>
+                    <button class="btn btn-outline" id="replayWorkflowBtn">⏮ Replay</button>
+                    
+                    <div style="margin-left: auto; display: flex; gap: 8px;">
+                        <button class="btn btn-outline" id="togglePanModeBtn" title="Hold Spacebar or click to pan" style="font-size: 16px;">
+                            ✋ Pan
+                        </button>
+                        <button class="btn btn-outline" id="fitAllBtn" title="Fit all nodes in view">
+                            <i class="fas fa-expand"></i> Fit All
+                        </button>
+                        <button class="btn btn-outline" id="resetZoomBtn" title="Reset zoom to 100%">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="workflow-viewport" id="workflowViewport">
+                    <div class="workflow-canvas" id="workflowCanvas">
+                        <svg id="workflowLines" class="workflow-lines"></svg>
+                    </div>
+                </div>
+
+                <div class="workflow-inspector" id="workflowInspector">
+                    <div id="stepInspector">
+                        <h3>Step Configuration</h3>
+                        
+                        <div class="config-group">
+                            <label>Name</label>
+                            <input id="stepName" placeholder="Step name" class="form-control" />
+                        </div>
+                        
+                        <div class="config-group">
+                            <label>Type</label>
+                            <select id="stepType" class="form-control">
+                            <option value="command">Command</option>
+                            <option value="git">Git</option>
+                            <option value="dependency">Dependency</option>
+                            <option value="system">System</option>
+                            <option value="deploy">Deploy</option>
+                            <option value="setup">Setup</option>
+                            <option value="configure">Configure</option>
+                            <option value="build">Build</option>
+                            <option value="test">Test</option>
+                            <option value="choose">Choose</option>
+                        </select>
+                        </div>
+                        
+                        <div class="config-group">
+                            <label>Command</label>
+                            <textarea id="stepCommand" placeholder="Command to execute" class="form-control"></textarea>
+                        </div>
+                        
+                        <div class="config-group danger">
+                            <label>Undo Command</label>
+                            <textarea id="stepUndo" placeholder="Undo command (optional)" class="form-control"></textarea>
+                        </div>
+                        
+                        <div id="stepSuggestions" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-color);"></div>
+                    </div>
+                    <div id="groupInspector" style="display: none;">
+                        <h3>Group Config</h3>
+                        <input id="groupName" placeholder="Group name" />
+                        <input id="groupWidth" type="number" min="120" placeholder="Width" />
+                        <input id="groupHeight" type="number" min="120" placeholder="Height" />
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ===== MEMORY MANAGEMENT - FIXED WITH PANELS ===== -->
+            <section class="workspace-view" id="memoryView">
+                <div class="view-header">
+                    <h2>Memory Management</h2>
+                    <div class="view-tabs">
+                        <button class="tab-btn active" data-tab="preferences">Preferences</button>
+                        <button class="tab-btn" data-tab="knowledge">Knowledge</button>
+                        <button class="tab-btn" data-tab="workflows">Workflows</button>
+                        <button class="tab-btn" data-tab="history">History</button>
+                    </div>
+                    <div class="view-actions">
+                        <button class="btn btn-primary" id="addMemoryBtn">
+                            <i class="fas fa-plus"></i>
+                            <span>Add Memory</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="memory-content">
+                    <!-- Search is shared across all tabs -->
+                    <div class="memory-search">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search memory...">
+                            <button class="btn btn-outline btn-sm">
+                                <i class="fas fa-brain"></i>
+                                <span>Recall</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panels for tab switching -->
+                    <div class="memory-panels">
+                        <div class="tool-panel active" id="preferencesPanel">
+                            <div class="memory-items"></div>
+                        </div>
+
+                        <div class="tool-panel" id="knowledgePanel">
+                            <div class="memory-items"></div>
+                        </div>
+
+                        <div class="tool-panel" id="workflowsPanel">
+                            <div class="memory-items"></div>
+                        </div>
+
+                        <div class="tool-panel" id="historyPanel">
+                            <div class="memory-items"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Goals Screen -->
+            <section class="workspace-view" id="goalsView">
+                <div class="view-header">
+                    <h2>Goals</h2>
+                    <div class="view-actions">
+                        <button class="btn btn-primary" id="createGoalBtn">
+                            <i class="fas fa-plus"></i>
+                            <span>Add Goal</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="goals-container" id="goals-list"></div>
+            </section>
+
+            <!-- Analytics & Learning Health -->
+            <section class="workspace-view" id="analyticsView">
+                <div class="view-header">
+                    <h2>Learning Health & Diagnostics</h2>
+                    <p class="muted">Track how VAL learns, adapts, and executes commands over time</p>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>Metrics</h3>
+                        <div id="analyticsMetrics">
+                            <p class="muted">Loading metrics...</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Self-Model</h3>
+                        <div id="analyticsSelfModel">
+                            <p class="muted">Loading self-model...</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Memory Conflicts</h3>
+                        <div id="analyticsConflicts">
+                            <p class="muted">No conflicts detected</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card full-width">
+                        <h3>Execution Logs</h3>
+                        <div id="analyticsLogs" style="max-height: 300px; overflow-y: auto;">
+                            <p class="muted">Loading logs...</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card full-width">
+                        <h3>Error History</h3>
+                        <div id="analyticsErrors" style="max-height: 300px; overflow-y: auto;">
+                            <p class="muted">No errors recorded</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Code Editor View -->
+            <section class="workspace-view" id="editorView">
+                <div class="editor-container">
+                    <!-- File Tree Sidebar -->
+                    <aside class="editor-sidebar">
+                        <div class="editor-sidebar-header">
+                            <h3>📁 Files</h3>
+                            <button class="btn-icon-xs" id="refreshFilesBtn" title="Refresh file tree">
+                                <i class="fas fa-sync"></i>
+                            </button>
+                        </div>
+                        <div class="file-tree" id="fileTree">
+                            <p class="muted">Select a project to view files</p>
+                        </div>
+                    </aside>
+
+                    <!-- Editor Main Area -->
+                    <div class="editor-main">
+                        <!-- Editor Header -->
+                        <div class="editor-header">
+                            <div class="editor-info">
+                                <span id="openFileInfo">No file opened</span>
+                            </div>
+                            <div class="editor-actions">
+                                <button class="btn btn-sm" id="aiEditBtn" title="AI Edit this file">
+                                    <i class="fas fa-robot"></i> AI Edit
+                                </button>
+                                <button class="btn btn-sm" id="aiRefactorBtn" title="Refactor entire project with AI">
+                                    <i class="fas fa-recycle"></i> AI Refactor
+                                </button>
+                                <button class="btn btn-sm" id="saveFileBtn" title="Save file">
+                                    <i class="fas fa-save"></i> Save
+                                </button>
+                                <button class="btn btn-sm btn-outline" id="undoFileBtn" title="Undo last change">
+                                    <i class="fas fa-undo"></i> Undo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Editor Content -->
+                        <div id="fileEditor" class="file-editor" aria-label="Code editor"></div>
+                    </div>
+
+                    <!-- Review Changes Side Panel -->
+                    <aside class="editor-review-panel" id="reviewPanel" aria-label="Review changes" aria-hidden="true">
+                        <div class="review-resizer" id="reviewResizer" aria-hidden="true"></div>
+                        <div class="review-panel-header">
+                            <div class="review-panel-title">
+                                <h3 id="reviewPanelTitle">Review Changes</h3>
+                                <p id="reviewPanelSubtitle" class="muted">Compare edits before applying.</p>
+                            </div>
+                            <button class="btn-icon-sm" id="reviewCloseBtn" title="Close review">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="review-panel-body">
+                            <div id="reviewPanelEmpty" class="review-empty-state">
+                                <p>No changes to review.</p>
+                            </div>
+                            <div id="reviewPanelContent" class="review-panel-content">
+                                <div id="reviewFileList" class="review-file-list"></div>
+                                <div id="diffContainer" class="review-diff-container" aria-label="Diff viewer"></div>
+                            </div>
+                        </div>
+                        <div class="review-panel-footer">
+                            <button class="btn btn-outline" id="reviewCancelBtn">Back to Editor</button>
+                            <button class="btn btn-primary" id="applyDiffBtn">Apply Changes</button>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="workspace-view" id="settingsView">
+                <div class="view-header">
+                    <h2>Settings</h2>
+                    <p class="muted">Control how VAL behaves on your system</p>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- GENERAL -->
+                    <div class="settings-card">
+                        <h3>General</h3>
+
+                        <div class="setting-row">
+                            <span>Theme</span>
+                            <select id="setting-theme">
+                                <option value="dark">Dark</option>
+                                <option value="light">Light</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-row">
+                            <span>Auto Confirm Actions</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="setting-auto-confirm">
+                                <span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- PROJECTS -->
+                    <div class="settings-card">
+                        <h3>Projects</h3>
+
+                        <div class="setting-row">
+                            <span>Default Project Path</span>
+                            <input id="setting-project-path" placeholder="./projects">
+                        </div>
+
+                        <div class="setting-row">
+                            <span>Auto Create Git Repo</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="setting-auto-git">
+                                <span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- AI -->
+                    <div class="settings-card">
+                        <h3>AI & Voice</h3>
+
+                        <div class="setting-row">
+                            <span>Voice Enabled</span>
+                            <label class="toggle">
+                                <input type="checkbox" id="setting-voice">
+                                <span></span>
+                            </label>
+                        </div>
+
+                        <div class="setting-row">
+                            <span>Wake Word</span>
+                            <input id="setting-wake-word" placeholder="Hey Raj">
+                        </div>
+
+                        <div class="setting-row">
+                            <span>Speech Rate</span>
+                            <input type="range" id="setting-speech" min="0.5" max="2" step="0.1" value="1">
+                        </div>
+                    </div>
+
+                    <!-- SAFETY -->
+                    <div class="settings-card danger">
+                        <h3>Safety</h3>
+
+                        <div class="setting-row">
+                            <span>Confirm Destructive Commands</span>
+                            <label class="toggle danger">
+                                <input type="checkbox" checked disabled>
+                                <span></span>
+                            </label>
+                        </div>
+
+                        <p class="hint">Critical operations always require confirmation</p>
+                    </div>
+
+                </div>
+
+                <div class="settings-actions">
+                    <button class="btn btn-outline" onclick="window.resetSettings()">Reset</button>
+                    <button class="btn btn-primary" onclick="window.saveSettings()">Save Changes</button>
+                </div>
+            </section>
+
+            
+            <!-- Safety Confirmation Modal -->
+    <div class="safety-modal" id="safetyModal">
+        <div class="modal-content">
+            <div class="modal-header danger">
+                <div class="header-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="header-content">
+                    <h3>High-Risk Action</h3>
+                    <p>This operation cannot be undone</p>
+                </div>
+            </div>
+            
+            <div class="modal-body">
+                <div class="warning-message">
+                    <h4>You are about to delete:</h4>
+                    <ul>
+                        <li><strong>/projects/old-backup</strong> - 156 files</li>
+                        <li><strong>/projects/temp-data</strong> - 42 files</li>
+                    </ul>
+                    
+                    <div class="warning-details">
+                        <p><i class="fas fa-info-circle"></i> This will permanently remove these files from your system</p>
+                        <p><i class="fas fa-history"></i> Undo will not be available for this operation</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelAction">
+                    Cancel
+                </button>
+                <button class="btn btn-danger" id="confirmAction">
+                    <i class="fas fa-trash"></i>
+                    Delete Permanently
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Undo Timeline Modal -->
+    <div class="undo-modal" id="undoModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Undo Timeline</h3>
+                <div class="time-range">Last 24 hours</div>
+                <button class="modal-close" id="undoCloseBtn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-time">14:30</div>
+                        <div class="timeline-content">
+                            <div class="timeline-action">Created project</div>
+                            <button class="btn-icon-sm">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-time">14:25</div>
+                        <div class="timeline-content">
+                            <div class="timeline-action">Git commit</div>
+                            <button class="btn-icon-sm">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="undo-controls">
+                    <button class="btn btn-outline">
+                        <i class="fas fa-undo"></i>
+                        <span>Undo Last</span>
+                    </button>
+                    <button class="btn btn-outline">
+                        <i class="fas fa-backward"></i>
+                        <span>Undo 3 Operations</span>
+                    </button>
+                    <div class="undo-slider">
+                        <input type="range" min="1" max="10" value="3">
+                        <span class="slider-value">3 steps</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/views.js"></script>
+    <script src="js/commandHistory.js"></script>
+    <script src="js/commandSession.js"></script>
+    <script src="js/uiState.js"></script>
+    <script src="js/phases.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Scripts for new features (loaded after legacy scripts) -->
+    <script src="js/apiHelper.js"></script>
+    <script src="js/safety.js"></script>
+    <script src="js/modals.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/projects.js"></script>
+    
+    <!-- Project Dropdown Manager -->
+    <script src="js/project-dropdown.js"></script>
+
+    <!-- Wire up UI buttons -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM ready - wiring buttons');
+            
+            // Initialize Command History UI
+            if (window.commandHistoryManager && window.sessionManager) {
+                window.commandHistoryUI = new CommandHistoryUI(
+                    window.commandHistoryManager,
+                    window.sessionManager
+                );
+                window.commandHistoryUI.init();
+                
+                // History toggle button in sidebar
+                const historyToggle = document.getElementById('historyToggle');
+                if (historyToggle) {
+                    historyToggle.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        window.commandHistoryUI.toggle();
+                    });
+                }
+                
+                // Update history badge
+                function updateHistoryBadge() {
+                    const history = window.commandHistoryManager.getHistory();
+                    const badge = document.getElementById('historyBadge');
+                    if (badge && history.length > 0) {
+                        badge.textContent = history.length;
+                        badge.style.display = 'inline';
+                    } else if (badge) {
+                        badge.style.display = 'none';
+                    }
+                }
+                
+                updateHistoryBadge();
+                window.addEventListener('commandHistoryUpdated', updateHistoryBadge);
+                
+                // Repeat Last Command button
+                const repeatLastBtn = document.getElementById('repeatLastBtn');
+                if (repeatLastBtn) {
+                    // Enable/disable based on history
+                    function updateRepeatButton() {
+                        const lastCommand = window.commandHistoryManager.getLastCommand();
+                        repeatLastBtn.disabled = !lastCommand;
+                    }
+                    
+                    updateRepeatButton();
+                    window.addEventListener('commandHistoryUpdated', updateRepeatButton);
+                    
+                    repeatLastBtn.addEventListener('click', function() {
+                        const lastCommand = window.commandHistoryManager.getLastCommand();
+                        if (lastCommand) {
+                            window.sessionManager.repeatCommand(lastCommand);
+                        }
+                    });
+                }
+            }
+            
+            // New Project button
+            const newProjectBtn = document.getElementById('btn-new-project');
+            if (newProjectBtn) {
+                newProjectBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('New Project button clicked!');
+                    if (typeof openNewProjectModal === 'function') {
+                        openNewProjectModal();
+                    } else {
+                        console.error('openNewProjectModal function not found');
+                        if (typeof Projects !== 'undefined' && typeof Projects.openNewProjectModal === 'function') {
+                            Projects.openNewProjectModal();
+                        }
+                    }
+                });
+                console.log('New Project button wired successfully');
+            } else {
+                console.error('btn-new-project not found in DOM');
+            }
+
+            // Settings link
+            const settingsLink = document.querySelector('[data-view="settings"]');
+            if (settingsLink) {
+                settingsLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    if (typeof loadSettings === 'function') {
+                        loadSettings();
+                    }
+                });
+            }
+        });
+    </script>
+    <script src="js/workflows.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/workflow-canvas.js"></script>
+    <script src="js/workflow-timeline.js"></script>
+    <script src="js/memory.js"></script>
+    <script src="js/goals.js"></script>
+    <script src="js/shortcuts.js"></script>
+    <script src="js/commandPreview.js"></script>
+    <script src="js/editor.js"></script>
+
+    <!-- Global Error Handler -->
+    <script>
+        window.addEventListener('error', function(e) {
+            console.error('JavaScript Error:', e.error);
+            if (typeof showNotification === 'function') {
+                showNotification('JavaScript error – check console', 'error');
+            }
+        });
+
+        window.addEventListener('unhandledrejection', function(e) {
+            console.error('Unhandled Promise Rejection:', e.reason);
+            if (typeof showNotification === 'function') {
+                showNotification('Promise error – check console', 'error');
+            }
+        });
+    </script>
+
+    <!-- Modal System (MUST be after all scripts to prevent removal) -->
+    <div id="modal-root"></div>
+    <div id="toast" class="toast hidden"></div>
+</body>
+</html>

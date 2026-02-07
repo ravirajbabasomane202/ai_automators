@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAL - Code Editor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0d0d0d;
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            height: 60px;
+            background: rgba(26, 26, 26, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        .logo i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #7c3aed, #0ea5e9);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .editor-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .breadcrumb span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .breadcrumb span i {
+            color: #cbd5e1;
+        }
+
+        .editor-tabs {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-left: 16px;
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+            padding-left: 16px;
+        }
+
+        .tab-item {
+            padding: 8px 12px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .tab-item:hover {
+            color: #cbd5e1;
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .tab-item.active {
+            color: #7c3aed;
+            border-bottom: 2px solid #7c3aed;
+            background: rgba(124, 58, 237, 0.05);
+        }
+
+        .tab-item.active i {
+            color: #7c3aed;
+        }
+
+        .tab-item i {
+            font-size: 13px;
+        }
+
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .icon-button {
+            width: 36px;
+            height: 36px;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #cbd5e1;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .icon-button:hover {
+            background: rgba(124, 58, 237, 0.2);
+            color: #7c3aed;
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.3);
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* FILE TREE */
+        .file-tree {
+            width: 260px;
+            background: rgba(26, 26, 26, 0.5);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .file-tree-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 8px;
+        }
+
+        .file-tree-header h3 {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #cbd5e1;
+        }
+
+        .file-tree-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .file-tree-action {
+            width: 24px;
+            height: 24px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            border-radius: 4px;
+        }
+
+        .file-tree-action:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: #7c3aed;
+        }
+
+        .folder {
+            margin-bottom: 8px;
+        }
+
+        .folder-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .folder-header:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: #f8fafc;
+        }
+
+        .folder-header i {
+            width: 16px;
+            text-align: center;
+            color: #cbd5e1;
+            transition: transform 0.2s ease;
+        }
+
+        .folder-header.expanded i {
+            transform: rotate(90deg);
+        }
+
+        .folder-contents {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .folder-contents.visible {
+            max-height: 500px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px 8px 32px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .file-item:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: #cbd5e1;
+        }
+
+        .file-item.active {
+            background: rgba(124, 58, 237, 0.15);
+            color: #7c3aed;
+            border-left: 3px solid #7c3aed;
+            padding-left: 29px;
+        }
+
+        .file-item i {
+            width: 16px;
+            text-align: center;
+        }
+
+        .py-file { color: #3b82f6; }
+        .js-file { color: #f7df1e; }
+        .json-file { color: #fbbf24; }
+        .md-file { color: #8b5cf6; }
+
+        /* CODE EDITOR */
+        .code-editor {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0d0d0d;
+        }
+
+        .code-area {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .line-numbers {
+            background: rgba(26, 26, 26, 0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 16px 12px;
+            text-align: right;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+            user-select: none;
+            min-width: 40px;
+        }
+
+        .code-content {
+            flex: 1;
+            overflow: auto;
+            padding: 16px 24px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .code-line {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin-bottom: 2px;
+        }
+
+        .code-comment { color: #94a3b8; }
+        .code-keyword { color: #c084fc; }
+        .code-string { color: #86efac; }
+        .code-function { color: #38bdf8; }
+        .code-number { color: #fbbf24; }
+
+        /* REVIEW PANEL */
+        .review-panel {
+            width: 320px;
+            background: rgba(26, 26, 26, 0.5);
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .review-header {
+            padding: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .review-header h3 {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #cbd5e1;
+        }
+
+        .review-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0 12px;
+        }
+
+        .review-tab {
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .review-tab:hover {
+            color: #cbd5e1;
+        }
+
+        .review-tab.active {
+            color: #7c3aed;
+            border-bottom-color: #7c3aed;
+        }
+
+        .review-content {
+            padding: 16px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .review-section {
+            margin-bottom: 24px;
+        }
+
+        .review-section h4 {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .review-item {
+            background: rgba(124, 58, 237, 0.08);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        .review-item.issue {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .review-item.warning {
+            background: rgba(245, 158, 11, 0.08);
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .review-item.success {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .review-item-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .review-item.issue .review-item-title { color: #f87171; }
+        .review-item.warning .review-item-title { color: #fbbf24; }
+        .review-item.success .review-item-title { color: #34d399; }
+
+        .review-item-desc {
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-badge.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        .status-badge.warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        .status-badge.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(124, 58, 237, 0.5);
+        }
+
+        /* BOTTOM STATUS BAR */
+        .status-bar {
+            height: 32px;
+            background: rgba(26, 26, 26, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 24px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-item i {
+            font-size: 11px;
+        }
+
+        .status-item.active {
+            color: #34d399;
+        }
+
+        .status-item.warning {
+            color: #fbbf24;
+        }
+
+        .status-item.error {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="logo">
+                <i class="fas fa-code"></i>
+                VAL
+            </div>
+            <div class="editor-header">
+                <div class="breadcrumb">
+                    <span><i class="fas fa-folder"></i> backend</span>
+                    <span><i class="fas fa-chevron-right"></i></span>
+                    <span><i class="fas fa-folder"></i> src</span>
+                    <span><i class="fas fa-chevron-right"></i></span>
+                    <span style="color: #7c3aed; font-weight: 600;">workflow_engine.py</span>
+                </div>
+            </div>
+            <div class="editor-tabs">
+                <button class="tab-item active">
+                    <i class="fas fa-file-code"></i>
+                    workflow_engine.py
+                </button>
+                <button class="tab-item">
+                    <i class="fas fa-file-code"></i>
+                    memory_system.py
+                </button>
+                <button class="tab-item">
+                    <i class="fas fa-file-code"></i>
+                    app.py
+                </button>
+            </div>
+            <div class="top-bar-actions">
+                <button class="icon-button" title="Save">
+                    <i class="fas fa-save"></i>
+                </button>
+                <button class="icon-button" title="Format">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                </button>
+                <button class="icon-button" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <!-- FILE TREE -->
+            <div class="file-tree">
+                <div class="file-tree-header">
+                    <h3>Explorer</h3>
+                    <div class="file-tree-actions">
+                        <button class="file-tree-action" title="New File">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="file-tree-action" title="New Folder">
+                            <i class="fas fa-folder-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Backend Folder -->
+                <div class="folder">
+                    <div class="folder-header expanded">
+                        <i class="fas fa-chevron-right"></i>
+                        <i class="fas fa-folder" style="color: #7c3aed;"></i>
+                        backend
+                    </div>
+                    <div class="folder-contents visible">
+                        <div class="folder">
+                            <div class="folder-header expanded">
+                                <i class="fas fa-chevron-right"></i>
+                                <i class="fas fa-folder" style="color: #7c3aed;"></i>
+                                src
+                            </div>
+                            <div class="folder-contents visible">
+                                <div class="file-item active">
+                                    <i class="fas fa-file py-file"></i>
+                                    workflow_engine.py
+                                </div>
+                                <div class="file-item">
+                                    <i class="fas fa-file py-file"></i>
+                                    memory_system.py
+                                </div>
+                                <div class="file-item">
+                                    <i class="fas fa-file py-file"></i>
+                                    app.py
+                                </div>
+                                <div class="file-item">
+                                    <i class="fas fa-file py-file"></i>
+                                    init_db.py
+                                </div>
+                            </div>
+                        </div>
+                        <div class="folder">
+                            <div class="folder-header">
+                                <i class="fas fa-chevron-right"></i>
+                                <i class="fas fa-folder" style="color: #7c3aed;"></i>
+                                tests
+                            </div>
+                            <div class="folder-contents">
+                                <div class="file-item">
+                                    <i class="fas fa-file py-file"></i>
+                                    test_workflows.py
+                                </div>
+                                <div class="file-item">
+                                    <i class="fas fa-file py-file"></i>
+                                    test_memory.py
+                                </div>
+                            </div>
+                        </div>
+                        <div class="file-item">
+                            <i class="fas fa-file json-file"></i>
+                            requirements.txt
+                        </div>
+                        <div class="file-item">
+                            <i class="fas fa-file json-file"></i>
+                            config.json
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frontend Folder -->
+                <div class="folder">
+                    <div class="folder-header">
+                        <i class="fas fa-chevron-right"></i>
+                        <i class="fas fa-folder" style="color: #0ea5e9;"></i>
+                        frontend
+                    </div>
+                    <div class="folder-contents">
+                        <div class="folder">
+                            <div class="folder-header">
+                                <i class="fas fa-chevron-right"></i>
+                                <i class="fas fa-folder" style="color: #0ea5e9;"></i>
+                                css
+                            </div>
+                            <div class="folder-contents">
+                                <div class="file-item">
+                                    <i class="fas fa-file" style="color: #f87171;"></i>
+                                    style.css
+                                </div>
+                                <div class="file-item">
+                                    <i class="fas fa-file" style="color: #f87171;"></i>
+                                    editor.css
+                                </div>
+                            </div>
+                        </div>
+                        <div class="file-item">
+                            <i class="fas fa-file" style="color: #0ea5e9;"></i>
+                            index.html
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Docs Folder -->
+                <div class="folder">
+                    <div class="folder-header">
+                        <i class="fas fa-chevron-right"></i>
+                        <i class="fas fa-folder" style="color: #8b5cf6;"></i>
+                        docs
+                    </div>
+                    <div class="folder-contents">
+                        <div class="file-item">
+                            <i class="fas fa-file md-file"></i>
+                            README.md
+                        </div>
+                        <div class="file-item">
+                            <i class="fas fa-file md-file"></i>
+                            ARCHITECTURE.md
+                        </div>
+                    </div>
+                </div>
+
+                <div class="file-item">
+                    <i class="fas fa-file json-file"></i>
+                    package.json
+                </div>
+                <div class="file-item">
+                    <i class="fas fa-file md-file"></i>
+                    README.md
+                </div>
+            </div>
+
+            <!-- CODE EDITOR -->
+            <div class="code-editor">
+                <div class="code-area">
+                    <div class="line-numbers">
+                        1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22
+                    </div>
+                    <div class="code-content">
+                        <div class="code-line"><span class="code-comment"># Workflow Engine - Core orchestration logic</span></div>
+                        <div class="code-line"><span class="code-keyword">import</span> json</div>
+                        <div class="code-line"><span class="code-keyword">from</span> typing <span class="code-keyword">import</span> Dict, List</div>
+                        <div class="code-line"><span class="code-keyword">from</span> datetime <span class="code-keyword">import</span> datetime</div>
+                        <div class="code-line"></div>
+                        <div class="code-line"><span class="code-keyword">class</span> <span class="code-function">WorkflowEngine</span>:</div>
+                        <div class="code-line">    <span class="code-comment">"""Orchestrates workflow execution and state management."""</span></div>
+                        <div class="code-line">    </div>
+                        <div class="code-line">    <span class="code-keyword">def</span> <span class="code-function">__init__</span>(self, config: Dict):</div>
+                        <div class="code-line">        self.config = config</div>
+                        <div class="code-line">        self.workflows = {}</div>
+                        <div class="code-line">        self.execution_history = []</div>
+                        <div class="code-line"></div>
+                        <div class="code-line">    <span class="code-keyword">def</span> <span class="code-function">execute_workflow</span>(self, workflow_id: str) -> Dict:</div>
+                        <div class="code-line">        <span class="code-string">"Execute a workflow and track state changes."</span></div>
+                        <div class="code-line">        workflow = self.workflows.get(workflow_id)</div>
+                        <div class="code-line">        <span class="code-keyword">if</span> <span class="code-keyword">not</span> workflow:</div>
+                        <div class="code-line">            <span class="code-keyword">return</span> {<span class="code-string">"status"</span>: <span class="code-string">"error"</span>}</div>
+                        <div class="code-line">        <span class="code-keyword">return</span> {<span class="code-string">"status"</span>: <span class="code-string">"success"</span>}</div>
+                        <div class="code-line"></div>
+                        <div class="code-line">    <span class="code-keyword">async def</span> <span class="code-function">run_async</span>(self) -> List:</div>
+                        <div class="code-line">        <span class="code-string">"Execute all pending workflows asynchronously."</span></div>
+                        <div class="code-line">        results = []</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REVIEW PANEL -->
+            <div class="review-panel">
+                <div class="review-header">
+                    <h3>Review</h3>
+                </div>
+
+                <div class="review-tabs">
+                    <button class="review-tab active">Issues</button>
+                    <button class="review-tab">Variables</button>
+                    <button class="review-tab">Functions</button>
+                </div>
+
+                <div class="review-content">
+                    <!-- Issues Section -->
+                    <div class="review-section">
+                        <h4><span class="status-badge success">0</span> Errors</h4>
+                        <div style="color: #94a3b8; font-size: 12px;">No syntax errors detected</div>
+                    </div>
+
+                    <!-- Warnings Section -->
+                    <div class="review-section">
+                        <h4><span class="status-badge warning">2</span> Warnings</h4>
+                        <div class="review-item warning">
+                            <div class="review-item-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Unused import
+                            </div>
+                            <div class="review-item-desc">
+                                Line 5: Module 'json' is imported but never used
+                            </div>
+                        </div>
+                        <div class="review-item warning">
+                            <div class="review-item-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Type hint missing
+                            </div>
+                            <div class="review-item-desc">
+                                Line 22: Missing return type annotation for 'run_async'
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Section -->
+                    <div class="review-section">
+                        <h4><span class="status-badge success">3</span> Metrics</h4>
+                        <div class="review-item success">
+                            <div class="review-item-title">
+                                <i class="fas fa-check-circle"></i>
+                                Code complexity
+                            </div>
+                            <div class="review-item-desc">
+                                Cyclomatic: 3.2 (Acceptable)
+                            </div>
+                        </div>
+                        <div class="review-item success">
+                            <div class="review-item-title">
+                                <i class="fas fa-check-circle"></i>
+                                Coverage
+                            </div>
+                            <div class="review-item-desc">
+                                Test coverage: 87% (Good)
+                            </div>
+                        </div>
+                        <div class="review-item">
+                            <div class="review-item-title">
+                                <i class="fas fa-info-circle"></i>
+                                Dependencies
+                            </div>
+                            <div class="review-item-desc">
+                                3 internal, 2 external modules
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATUS BAR -->
+        <div class="status-bar">
+            <div class="status-item">
+                <i class="fas fa-circle"></i>
+                Ln 22, Col 24
+            </div>
+            <div class="status-item active">
+                <i class="fas fa-check"></i>
+                Python 3.11
+            </div>
+            <div class="status-item active">
+                <i class="fas fa-check"></i>
+                Syntax OK
+            </div>
+            <div class="status-item warning">
+                <i class="fas fa-exclamation-circle"></i>
+                2 Warnings
+            </div>
+            <div style="margin-left: auto;">
+                <span style="color: #cbd5e1; font-size: 11px;">UTF-8 • CRLF</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

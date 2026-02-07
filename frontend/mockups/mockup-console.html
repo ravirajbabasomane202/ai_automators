@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-theme">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAL — Command Console Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <style>
+        :root {
+            /* Color Palette - Modern Dark Theme */
+            --primary: #7c3aed;
+            --primary-light: #8b5cf6;
+            --primary-dark: #6d28d9;
+            --secondary: #0ea5e9;
+            --secondary-light: #06b6d4;
+            --success: #10b981;
+            --success-light: #34d399;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            
+            --bg-primary: #0d0d0d;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #252525;
+            --bg-card: #161616;
+            --bg-glass: rgba(26, 26, 26, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --border-color: #2a2a2a;
+            --border-light: #3a3a3a;
+            --border-glass: rgba(255, 255, 255, 0.08);
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            
+            --glow-primary: 0 0 20px rgba(124, 58, 237, 0.4);
+            --glow-secondary: 0 0 20px rgba(14, 165, 233, 0.3);
+            
+            --radius: 0.5rem;
+            --radius-md: 0.875rem;
+            --radius-lg: 1rem;
+            --radius-full: 9999px;
+            
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'SF Mono', 'Monaco', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            height: 60px;
+            background: var(--bg-glass);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+            z-index: 20;
+        }
+
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--glow-primary);
+            transition: all 0.3s ease;
+        }
+
+        .logo-icon:hover {
+            transform: scale(1.05);
+        }
+
+        .app-logo h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .project-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-glass);
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .project-selector:hover {
+            background: rgba(26, 26, 26, 0.6);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .status-pills {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(26, 26, 26, 0.5);
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-glass);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        /* Container */
+        .app-container {
+            display: flex;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 12px;
+            overflow-y: auto;
+            box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(139, 92, 246, 0.1));
+            color: var(--primary-light);
+            font-weight: 600;
+            border-left-color: var(--primary);
+            box-shadow: inset 0 0 12px rgba(124, 58, 237, 0.15);
+        }
+
+        .nav-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: var(--glow-primary);
+        }
+
+        /* Main Content */
+        .main-workspace {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .console-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .console-header h2 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .console-subtitle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-tertiary);
+            font-size: 14px;
+        }
+
+        /* Command Input */
+        .command-input-container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.15);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: all 0.3s ease;
+        }
+
+        .command-input-container:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.25), inset 0 0 20px rgba(124, 58, 237, 0.1);
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .input-prefix {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(26, 26, 26, 0.5);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            height: 52px;
+            border: 1px solid var(--border-glass);
+            flex-shrink: 0;
+        }
+
+        .input-prefix i {
+            color: var(--success);
+            font-size: 1.125rem;
+        }
+
+        textarea#commandInput {
+            flex: 1;
+            min-height: 56px;
+            max-height: 140px;
+            padding: 16px;
+            background: rgba(26, 26, 26, 0.3);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 16px;
+            resize: vertical;
+            outline: none;
+            transition: all 0.2s ease;
+            line-height: 1.5;
+        }
+
+        textarea#commandInput::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        textarea#commandInput:focus {
+            border-color: var(--primary);
+            background: rgba(26, 26, 26, 0.5);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15), inset 0 0 12px rgba(124, 58, 237, 0.1);
+        }
+
+        /* Commands */
+        .command-hints {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: var(--text-tertiary);
+            padding-top: 8px;
+        }
+
+        .hint-item {
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 11px;
+        }
+
+        .hint-command {
+            background: var(--bg-glass);
+            padding: 8px 16px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-glass);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--primary-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .hint-command:hover {
+            background: rgba(26, 26, 26, 0.6);
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(124, 58, 237, 0.2);
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.4), var(--glow-primary);
+            transition: all 0.3s ease;
+            z-index: 30;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(124, 58, 237, 0.5), var(--glow-primary);
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-glass);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-light);
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header class="top-bar">
+        <div class="app-logo">
+            <div class="logo-icon">⚡</div>
+            <h1>VAL</h1>
+        </div>
+        
+        <div style="flex: 1;"></div>
+        
+        <div class="top-bar-right">
+            <div class="project-selector">
+                <span>My React App</span>
+                <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+            </div>
+            
+            <div class="status-pills">
+                <div class="status-pill">
+                    <div class="status-dot"></div>
+                    <span>Ready</span>
+                </div>
+                <div class="status-pill">
+                    <i class="fas fa-brain" style="font-size: 12px;"></i>
+                    <span>Ollama: Online</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="#" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fas fa-terminal"></i>
+                </div>
+                <span>Command Console</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <span>Projects</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-sitemap"></i>
+                </div>
+                <span>Workflows</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <span>Workflow Canvas</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <span>Code Editor</span>
+            </a>
+            
+            <a href="#" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fas fa-cog"></i>
+                </div>
+                <span>Settings</span>
+            </a>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-workspace">
+            <div class="console-header">
+                <h2>Command Console</h2>
+                <div class="console-subtitle">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Speak or type commands in natural language</span>
+                </div>
+            </div>
+            
+            <div class="command-input-container">
+                <div class="input-wrapper">
+                    <div class="input-prefix">
+                        <i class="fas fa-chevron-right"></i>
+                        <span>val</span>
+                    </div>
+                    <textarea id="commandInput" placeholder="Create a React project with TypeScript, install dependencies, then run the dev server..."></textarea>
+                </div>
+                
+                <div class="command-hints">
+                    <span class="hint-item">Suggested:</span>
+                    <span class="hint-command">Create project</span>
+                    <span class="hint-command">Install deps</span>
+                    <span class="hint-command">Run tests</span>
+                    <span class="hint-command">Build</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" title="Start voice command">
+        <i class="fas fa-microphone"></i>
+    </button>
+</body>
+</html>

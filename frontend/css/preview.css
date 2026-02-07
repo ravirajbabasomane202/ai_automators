@@ -1,0 +1,99 @@
+/* ===== Command Preview System ===== */
+
+.preview-risk {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.preview-risk.low {
+  background: #1e4024;
+  color: #8cffb1;
+}
+
+.preview-risk.medium {
+  background: #403b1e;
+  color: #ffd966;
+}
+
+.preview-risk.high {
+  background: #402020;
+  color: #ff8f8f;
+}
+
+.preview-section {
+  margin-bottom: 16px;
+}
+
+.preview-section h4 {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.preview-files {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+}
+
+.preview-files li {
+  padding: 4px 0;
+}
+
+.preview-files li.create {
+  color: #8cffb1;
+}
+
+.preview-files li.modify {
+  color: #ffd966;
+}
+
+.preview-files li.delete {
+  color: #ff6b6b;
+}
+
+.diff {
+  background: #0f0f0f;
+  border: 1px solid #333;
+  padding: 10px;
+  border-radius: 8px;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 11px;
+  font-family: 'SF Mono', 'Roboto Mono', Monaco, 'Courier New', monospace;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+/* ===== Danger Text ===== */
+
+.danger-text {
+  color: #ff6b6b;
+  font-size: 14px;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: rgba(255, 107, 107, 0.1);
+  border-left: 3px solid #ff6b6b;
+  border-radius: 4px;
+}
+
+.confirm-text-input {
+  width: 100%;
+  background: #0f0f0f;
+  border: 2px solid #ff6b6b;
+  color: #eee;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.confirm-text-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+}

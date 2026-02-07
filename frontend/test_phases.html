@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-theme">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase System Test</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/phases.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            padding: 2rem;
+            background: var(--bg-primary);
+        }
+        .test-controls {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--bg-elevated);
+            border-radius: 8px;
+        }
+        .test-controls button {
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-controls">
+        <h2>Phase System Test</h2>
+        <button onclick="testPlanPhase()" class="btn btn-primary">Test Plan Phase</button>
+        <button onclick="testSimulatePhase()" class="btn btn-primary">Test Simulate Phase</button>
+        <button onclick="testExecutePhase()" class="btn btn-primary">Test Execute Phase</button>
+        <button onclick="resetTest()" class="btn btn-outline">Reset</button>
+    </div>
+
+    <div class="execution-flow">
+        <!-- Phase Navigation Tabs -->
+        <div class="phase-tabs">
+            <button class="phase-tab active" data-phase="plan">
+                <div class="phase-icon">🤖</div>
+                <div class="phase-info">
+                    <span class="phase-number">1</span>
+                    <span class="phase-name">Plan</span>
+                </div>
+            </button>
+            <button class="phase-tab" data-phase="simulate">
+                <div class="phase-icon">👁️</div>
+                <div class="phase-info">
+                    <span class="phase-number">2</span>
+                    <span class="phase-name">Simulate</span>
+                </div>
+            </button>
+            <button class="phase-tab" data-phase="execute">
+                <div class="phase-icon">▶️</div>
+                <div class="phase-info">
+                    <span class="phase-number">3</span>
+                    <span class="phase-name">Execute</span>
+                </div>
+            </button>
+        </div>
+
+        <!-- PLAN PHASE PANEL -->
+        <div class="phase-panel active" id="planPanel">
+            <div class="phase-content plan-layout">
+                <div class="plan-explanation">
+                    <div class="panel-header">
+                        <h3>🤖 AI Plan</h3>
+                        <div class="panel-subtitle">What will be created</div>
+                    </div>
+                    <div class="plan-summary" id="planSummary">
+                        <p class="muted">Enter a command to see the AI plan...</p>
+                    </div>
+                    <div class="plan-notes" id="planNotes"></div>
+                </div>
+                <div class="plan-files">
+                    <div class="panel-header">
+                        <h3>📄 Files to be Created</h3>
+                        <div class="panel-subtitle">Click to preview content</div>
+                    </div>
+                    <div class="files-list" id="planFilesList">
+                        <p class="muted">No files generated yet</p>
+                    </div>
+                </div>
+            </div>
+            <div class="phase-actions">
+                <button class="btn btn-outline" id="cancelPlanBtn">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-primary" id="proceedToSimulateBtn">
+                    Next: Simulate <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SIMULATE PHASE PANEL -->
+        <div class="phase-panel" id="simulatePanel">
+            <div class="phase-content simulate-layout">
+                <div class="simulate-tree">
+                    <div class="panel-header">
+                        <h3>📁 Folder Tree</h3>
+                        <div class="panel-subtitle">Structure preview</div>
+                    </div>
+                    <div class="tree-view" id="simulateTree">
+                        <p class="muted">No simulation data</p>
+                    </div>
+                </div>
+                <div class="simulate-preview">
+                    <div class="panel-header">
+                        <h3>👁️ File Preview</h3>
+                        <div class="panel-subtitle">Click file to preview</div>
+                    </div>
+                    <div class="file-preview" id="simulatePreview">
+                        <p class="muted">Select a file from the tree</p>
+                    </div>
+                </div>
+                <div class="simulate-actions-panel">
+                    <div class="panel-header">
+                        <h3>⚠️ Actions</h3>
+                        <div class="panel-subtitle">What will happen</div>
+                    </div>
+                    <div class="actions-list" id="simulateActionsList"></div>
+                    <div class="risk-badge" id="simulateRiskBadge"></div>
+                </div>
+            </div>
+            <div class="phase-actions">
+                <button class="btn btn-outline" id="backToPlanBtn">
+                    <i class="fas fa-arrow-left"></i> Back to Plan
+                </button>
+                <button class="btn btn-success" id="proceedToExecuteBtn">
+                    Execute <i class="fas fa-play"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- EXECUTE PHASE PANEL -->
+        <div class="phase-panel" id="executePanel">
+            <div class="phase-content execute-layout">
+                <div class="execute-log">
+                    <div class="panel-header">
+                        <h3>▶️ Execution Progress</h3>
+                        <div class="panel-subtitle">Real-time actions</div>
+                    </div>
+                    <div class="log-steps" id="executeSteps">
+                        <p class="muted">No execution started</p>
+                    </div>
+                </div>
+            </div>
+            <div class="phase-actions">
+                <button class="btn btn-outline" id="undoExecutionBtn" style="display:none;">
+                    <i class="fas fa-undo"></i> Undo Last Action
+                </button>
+                <button class="btn btn-primary" id="openProjectBtn" style="display:none;">
+                    <i class="fas fa-folder-open"></i> Open Project
+                </button>
+                <button class="btn btn-outline" id="newCommandBtn" style="display:none;">
+                    <i class="fas fa-plus"></i> New Command
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/phases.js"></script>
+    <script>
+        // Test data
+        const testPlanData = {
+            summary: 'Creating a Flask application with authentication and database support',
+            files: [
+                { path: 'app.py', type: 'file', content: 'from flask import Flask\napp = Flask(__name__)\n\n@app.route("/")\ndef index():\n    return "Hello World!"' },
+                { path: 'requirements.txt', type: 'file', content: 'flask==2.3.0\nflask-sqlalchemy==3.0.0\nflask-login==0.6.2' },
+                { path: 'templates/login.html', type: 'file', content: '<html>\n  <body>\n    <form method="POST">\n      <input name="username">\n      <input type="password" name="password">\n      <button>Login</button>\n    </form>\n  </body>\n</html>' },
+                { path: 'static/css/style.css', type: 'file', content: 'body {\n  font-family: Arial;\n  margin: 0;\n  padding: 20px;\n}' }
+            ],
+            folders: ['templates', 'static', 'static/css', 'static/js'],
+            notes: [
+                'Using Flask Blueprints pattern',
+                'SQLite for local development',
+                'Flask-Login for authentication',
+                'CORS enabled for API access'
+            ],
+            confidence: 0.92
+        };
+
+        function testPlanPhase() {
+            renderPlanPhase(testPlanData);
+        }
+
+        function testSimulatePhase() {
+            const simulationData = generateSimulationFromPlan(testPlanData);
+            renderSimulatePhase(simulationData);
+        }
+
+        async function testExecutePhase() {
+            renderExecutePhase({ steps: [], undo_available: false, completed: false });
+            
+            const steps = [
+                { status: 'success', message: 'Created folder: templates/' },
+                { status: 'success', message: 'Created folder: static/css/' },
+                { status: 'success', message: 'Created file: app.py' },
+                { status: 'success', message: 'Created file: requirements.txt' },
+                { status: 'success', message: 'Written 42 lines of code' }
+            ];
+
+            for (let i = 0; i < steps.length; i++) {
+                await new Promise(resolve => setTimeout(resolve, 500));
+                renderExecutePhase({ 
+                    steps: steps.slice(0, i + 1), 
+                    undo_available: false, 
+                    completed: i === steps.length - 1 
+                });
+            }
+        }
+
+        function resetTest() {
+            resetCommandState();
+        }
+    </script>
+</body>
+</html>

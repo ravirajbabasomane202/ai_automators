@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workflow Execution Modal Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .status-item .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .status-item.success .indicator {
+            background: #10b981;
+        }
+        
+        .status-item.pending .indicator {
+            background: #f59e0b;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-item.offline .indicator {
+            background: #ef4444;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .workflows-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .workflow-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .workflow-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .workflow-card h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .workflow-card p {
+            color: #666;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        
+        .workflow-card .btn {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .workflow-card .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+        
+        .workflow-card .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .workflow-card .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .log-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .log-section h3 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        
+        .log-content {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            color: #cbd5e1;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+        
+        .log-entry {
+            margin-bottom: 0.5rem;
+            padding: 0.25rem 0;
+        }
+        
+        .log-entry.success {
+            color: #86efac;
+        }
+        
+        .log-entry.error {
+            color: #fca5a5;
+        }
+        
+        .log-entry.info {
+            color: #93c5fd;
+        }
+        
+        .log-entry.warning {
+            color: #fbbf24;
+        }
+        
+        .divider {
+            border-top: 1px solid #e5e7eb;
+            margin: 2rem 0;
+        }
+        
+        .test-notes {
+            background: #f3f4f6;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 6px;
+            color: #333;
+            margin-top: 2rem;
+        }
+        
+        .test-notes h4 {
+            margin-bottom: 0.5rem;
+            color: #667eea;
+        }
+        
+        .test-notes ul {
+            margin-left: 1.5rem;
+            color: #666;
+        }
+        
+        .test-notes li {
+            margin-bottom: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Workflow Execution Modal Test</h1>
+            <p>Test the workflow execution feedback modal with sample workflows</p>
+            
+            <div class="status-bar">
+                <div class="status-item success">
+                    <span class="indicator"></span>
+                    <span>Backend API: OK</span>
+                </div>
+                <div class="status-item pending" id="db-status">
+                    <span class="indicator"></span>
+                    <span>Database: Checking...</span>
+                </div>
+                <div class="status-item" id="modal-status">
+                    <span class="indicator"></span>
+                    <span>Modal System: Ready</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="workflows-grid" id="workflows-container">
+            <!-- Workflows will be loaded here -->
+        </div>
+        
+        <div class="divider"></div>
+        
+        <div class="log-section">
+            <h3>📋 Test Log</h3>
+            <div class="log-content" id="test-log">
+                <div class="log-entry info">⏳ Loading workflows from database...</div>
+            </div>
+        </div>
+        
+        <div class="test-notes">
+            <h4>ℹ️ Test Instructions</h4>
+            <ul>
+                <li>Click "Run Now" button on any workflow card</li>
+                <li>A modal window should appear showing execution status</li>
+                <li>The modal shows: Status, Steps Completed, Error Count, Execution Log</li>
+                <li>The modal auto-refreshes every 2 seconds while workflow is running</li>
+                <li>Check the test log below for detailed execution information</li>
+                <li>Open browser console (F12) to see detailed debug messages</li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Modal Root (required by modals.js) -->
+    <div id="modal-root"></div>
+    
+    <!-- Modal System Scripts -->
+    <script src="js/modals.js"></script>
+    <script>
+        const logElement = document.getElementById('test-log');
+        
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const icons = {
+                info: 'ℹ️',
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                event: '📍'
+            };
+            
+            entry.textContent = `[${timestamp}] ${icons[type] || ''} ${message}`;
+            logElement.appendChild(entry);
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        // Check if workflows exist
+        async function loadWorkflows() {
+            try {
+                addLog('Fetching workflows from /api/workflows', 'info');
+                const response = await fetch('/api/workflows');
+                const data = await response.json();
+                
+                if (!data || !data.result || data.result.length === 0) {
+                    addLog('⚠️ No workflows found in database', 'warning');
+                    addLog('Trying alternative endpoint /api/workflows (list all)', 'info');
+                    return;
+                }
+                
+                addLog(`Found ${data.result.length} workflows`, 'success');
+                displayWorkflows(data.result);
+                updateDbStatus(true);
+                
+            } catch (error) {
+                addLog(`Failed to load workflows: ${error.message}`, 'error');
+                updateDbStatus(false);
+            }
+        }
+        
+        function updateDbStatus(success) {
+            const dbStatus = document.getElementById('db-status');
+            if (success) {
+                dbStatus.className = 'status-item success';
+                dbStatus.innerHTML = '<span class="indicator"></span><span>Database: Connected</span>';
+            } else {
+                dbStatus.className = 'status-item offline';
+                dbStatus.innerHTML = '<span class="indicator"></span><span>Database: Offline</span>';
+            }
+        }
+        
+        function displayWorkflows(workflows) {
+            const container = document.getElementById('workflows-container');
+            container.innerHTML = '';
+            
+            workflows.forEach((workflow, index) => {
+                const card = document.createElement('div');
+                card.className = 'workflow-card';
+                card.innerHTML = `
+                    <h3>${workflow.name || `Workflow ${index + 1}`}</h3>
+                    <p>${workflow.description || 'No description available'}</p>
+                    <button class="btn" onclick="runWorkflow('${workflow._id}', '${workflow.name}')">
+                        <i class="fas fa-play"></i> Run Now
+                    </button>
+                `;
+                container.appendChild(card);
+            });
+            
+            addLog(`Displayed ${workflows.length} workflow cards`, 'success');
+        }
+        
+        async function runWorkflow(workflowId, workflowName) {
+            addLog(`Starting execution: ${workflowName} (ID: ${workflowId})`, 'event');
+            
+            try {
+                const response = await fetch(`/api/workflows/${workflowId}/execute`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({})
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API returned ${response.status}`);
+                }
+                
+                const data = await response.json();
+                addLog(`Execution started - Run ID: ${data.run_id}`, 'success');
+                addLog(`Initial status: ${data.workflow_status}, Steps: ${data.steps_completed}, Errors: ${data.error_count}`, 'info');
+                
+                // Show modal with initial result
+                showExecutionModal(workflowId, data.run_id, data);
+                
+            } catch (error) {
+                addLog(`Execution failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function showExecutionModal(workflowId, runId, initialResult) {
+            addLog(`Opening execution modal for run ${runId}`, 'event');
+            
+            const modalContent = `
+                <div class="execution-monitor" style="max-height: 600px; overflow-y: auto;">
+                    <div class="execution-header" style="padding: 1rem; border-bottom: 1px solid #1e293b; background: #0f172a;">
+                        <div class="execution-title" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <i class="fas fa-spinner fa-spin" style="color: #f59e0b;"></i>
+                            <span style="color: #e5e7eb; font-weight: 600;">Executing Workflow</span>
+                        </div>
+                        <span class="run-id" style="color: #94a3b8; font-size: 0.875rem;">Run: ${runId.substring(0, 8)}...</span>
+                    </div>
+                    
+                    <div class="execution-status" style="padding: 0 1rem; margin-bottom: 1rem;">
+                        <div class="status-row" style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #1e293b;">
+                            <label style="color: #cbd5e1;">Status:</label>
+                            <span class="status-value" id="exec-status" style="color: #f59e0b; font-weight: 500;">${initialResult.workflow_status || 'running'}</span>
+                        </div>
+                        <div class="status-row" style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #1e293b;">
+                            <label style="color: #cbd5e1;">Steps Completed:</label>
+                            <span id="exec-steps" style="color: #10b981; font-weight: 500;">${initialResult.steps_completed || 0}</span>
+                        </div>
+                        <div class="status-row" style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                            <label style="color: #cbd5e1;">Errors:</label>
+                            <span id="exec-errors" style="color: ${(initialResult.error_count || 0) > 0 ? '#ef4444' : '#10b981'}; font-weight: 500;">${initialResult.error_count || 0}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="execution-log" style="padding: 0 1rem;">
+                        <h4 style="color: #e5e7eb; margin: 0.5rem 0;">Execution Log</h4>
+                        <div class="log-content" id="exec-log" style="background: #020617; border: 1px solid #1e293b; border-radius: 6px; padding: 0.75rem; max-height: 300px; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; color: #cbd5e1;">
+                            ${formatExecutionLog(initialResult.execution_log || [])}
+                        </div>
+                    </div>
+                    
+                    <div class="execution-actions" style="padding: 1rem; border-top: 1px solid #1e293b; display: flex; gap: 8px; justify-content: flex-end;">
+                        <button class="btn btn-outline btn-sm" id="btn-refresh-exec" style="padding: 6px 12px; font-size: 0.875rem; background: #334155; color: #e5e7eb; border: none; cursor: pointer;">
+                            <i class="fas fa-sync"></i> Refresh
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="btn-close-exec" style="padding: 6px 12px; font-size: 0.875rem; background: #334155; color: #e5e7eb; border: none; cursor: pointer;">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            openModal('Workflow Execution', modalContent);
+            
+            // Setup buttons
+            document.getElementById('btn-refresh-exec')?.addEventListener('click', () => {
+                addLog('User clicked Refresh button', 'event');
+                pollWorkflowStatus(runId);
+            });
+            
+            document.getElementById('btn-close-exec')?.addEventListener('click', () => {
+                addLog('User closed execution modal', 'event');
+                closeModal();
+            });
+            
+            // Start polling
+            addLog('Starting auto-poll every 2 seconds', 'info');
+            pollWorkflowStatus(runId);
+        }
+        
+        function formatExecutionLog(logs) {
+            if (!Array.isArray(logs)) return '<span style="color: #94a3b8;">No log data</span>';
+            if (logs.length === 0) return '<span style="color: #94a3b8;">Waiting for execution...</span>';
+            
+            return logs.map(line => {
+                if (typeof line === 'string') {
+                    const escaped = line.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    if (escaped.includes('FAILED') || escaped.includes('✗') || escaped.includes('Error')) {
+                        return `<div style="color: #fca5a5;">${escaped}</div>`;
+                    }
+                    if (escaped.includes('SUCCESS') || escaped.includes('✓')) {
+                        return `<div style="color: #86efac;">${escaped}</div>`;
+                    }
+                    if (escaped.includes('SKIPPED') || escaped.includes('⊘')) {
+                        return `<div style="color: #94a3b8;">${escaped}</div>`;
+                    }
+                    return `<div>${escaped}</div>`;
+                }
+                return `<div>${JSON.stringify(line)}</div>`;
+            }).join('');
+        }
+        
+        async function pollWorkflowStatus(runId) {
+            try {
+                const response = await fetch(`/api/workflows/runs/${runId}`);
+                const data = await response.json();
+                
+                if (data && data.result) {
+                    const result = data.result;
+                    document.getElementById('exec-status').textContent = result.workflow_status || 'running';
+                    document.getElementById('exec-steps').textContent = result.steps_completed || 0;
+                    document.getElementById('exec-errors').textContent = result.error_count || 0;
+                    document.getElementById('exec-log').innerHTML = formatExecutionLog(result.execution_log || []);
+                    
+                    addLog(`Poll update: status=${result.workflow_status}, steps=${result.steps_completed}, errors=${result.error_count}`, 'info');
+                    
+                    // Auto-refresh every 2 seconds if still running
+                    if (result.workflow_status === 'running') {
+                        setTimeout(() => pollWorkflowStatus(runId), 2000);
+                    } else {
+                        addLog(`Workflow completed with status: ${result.workflow_status}`, 'success');
+                    }
+                }
+            } catch (error) {
+                addLog(`Poll failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Load workflows on page load
+        window.addEventListener('load', loadWorkflows);
+    </script>
+</body>
+</html>

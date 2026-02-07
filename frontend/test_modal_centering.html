@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" class="dark-theme">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modal Centering Test</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components-library.css">
+    <link rel="stylesheet" href="css/editor.css">
+    <link rel="stylesheet" href="css/phases.css">
+    <style>
+        body {
+            padding: 20px;
+            background: #0a0e1a;
+            color: #e5e7eb;
+            font-family: 'Inter', sans-serif;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #1a1f2e;
+            border-radius: 8px;
+        }
+        .test-btn {
+            margin: 10px;
+            padding: 10px 20px;
+            background: #7c3aed;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .test-btn:hover {
+            background: #6d28d9;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 Modal Centering Test Suite</h1>
+    <p>Click each button to verify modals are centered on screen</p>
+
+    <div class="test-section">
+        <h2>1. modal-root System</h2>
+        <button class="test-btn" onclick="testModalRoot()">Test modal-root Modal</button>
+        <p class="muted">Used by: Projects, Workflows, New Project</p>
+    </div>
+
+    <div class="test-section">
+        <h2>2. modal-overlay System</h2>
+        <button class="test-btn" onclick="testModalOverlay()">Test modal-overlay Modal</button>
+        <p class="muted">Used by: Create Project, Safety Confirmation</p>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Safety Modal</h2>
+        <button class="test-btn" onclick="testSafetyModal()">Test Safety Modal</button>
+        <p class="muted">Legacy safety confirmation system</p>
+    </div>
+
+    <div class="test-section">
+        <h2>4. File Preview Modal</h2>
+        <button class="test-btn" onclick="testFilePreview()">Test File Preview</button>
+        <p class="muted">Used in: Command phases file preview</p>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Editor Modal</h2>
+        <button class="test-btn" onclick="testEditorModal()">Test Editor Modal</button>
+        <p class="muted">Used in: AI Refactor confirmation</p>
+    </div>
+
+    <div id="modal-root"></div>
+
+    <script>
+        function testModalRoot() {
+            const root = document.getElementById('modal-root');
+            root.innerHTML = `
+                <div class="modal-backdrop">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h2>✅ modal-root Test</h2>
+                            <button class="modal-close" onclick="closeTest()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <p>This modal should be centered horizontally and vertically.</p>
+                            <p>Uses: <code>.modal-backdrop</code> with <code>display: flex; align-items: center; justify-content: center;</code></p>
+                        </div>
+                        <div class="modal-actions">
+                            <button class="btn btn-outline" onclick="closeTest()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function testModalOverlay() {
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.id = 'test-overlay';
+            overlay.innerHTML = `
+                <div class="modal-dialog">
+                    <div class="modal-header">
+                        <h2>✅ modal-overlay Test</h2>
+                        <button class="btn-close" onclick="closeOverlay()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p>This modal should be centered horizontally and vertically.</p>
+                        <p>Uses: <code>.modal-overlay</code> with <code>display: flex; align-items: center; justify-content: center;</code></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="closeOverlay()">Close</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        function testSafetyModal() {
+            const modal = document.createElement('div');
+            modal.className = 'safety-modal active';
+            modal.id = 'test-safety';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>⚠️ Safety Modal Test</h2>
+                        <button class="modal-close" onclick="closeSafety()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p>This modal should be centered horizontally and vertically.</p>
+                        <p>Uses: <code>.safety-modal.active</code> with <code>display: flex; align-items: center; justify-content: center;</code></p>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-outline" onclick="closeSafety()">Close</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function testFilePreview() {
+            const modal = document.createElement('div');
+            modal.className = 'file-preview-modal';
+            modal.id = 'test-preview';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>📄 File Preview Test</h3>
+                        <button class="modal-close" onclick="closePreview()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p>This modal should be centered horizontally and vertically.</p>
+                        <p>Uses: <code>.file-preview-modal</code> with <code>display: flex; align-items: center; justify-content: center;</code></p>
+                        <pre><code>def example():
+    return "centered modal"</code></pre>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function testEditorModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'test-editor';
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.7); display: flex; align-items: center;
+                justify-content: center; z-index: 1000;
+            `;
+            modal.innerHTML = `
+                <div class="modal-content" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 8px; padding: 20px; max-width: 500px; color: #e5e7eb;">
+                    <h3>🔧 Editor Modal Test</h3>
+                    <p>This modal should be centered horizontally and vertically.</p>
+                    <p>Uses: Inline styles with <code>display: flex; align-items: center; justify-content: center;</code></p>
+                    <button class="btn btn-outline" onclick="closeEditor()" style="margin-top: 15px;">Close</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function closeTest() {
+            document.getElementById('modal-root').innerHTML = '';
+        }
+
+        function closeOverlay() {
+            document.getElementById('test-overlay')?.remove();
+        }
+
+        function closeSafety() {
+            document.getElementById('test-safety')?.remove();
+        }
+
+        function closePreview() {
+            document.getElementById('test-preview')?.remove();
+        }
+
+        function closeEditor() {
+            document.getElementById('test-editor')?.remove();
+        }
+    </script>
+</body>
+</html>
